@@ -1,5 +1,7 @@
-
-
+import dns from 'dns';
+// System DNS is failing to resolve MongoDB Atlas's special SRV address.
+// Force Node.js to use Google's DNS servers instead — fixes ECONNREFUSED on querySrv.
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 import mongoose from 'mongoose';
 
@@ -39,9 +41,11 @@ const userSchema = new mongoose.Schema({
   name: String,
   email: String,
   password: String,
-  role: { type: String, enum: ['doctor', 'patient'] },
+  role: { type: String, enum: ['doctor', 'patient', 'reception'] },
+  specialization: { type: String, default: '' },
   createdAt: { type: Date, default: Date.now }
 });
 
 const User = mongoose.model('User', userSchema);
 export { Patient, User };
+

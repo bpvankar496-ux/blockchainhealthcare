@@ -2,16 +2,49 @@
 let currentUser = null;
 let currentRole = 'doctor';
 
+// Google Sign-In
+window.onload = function () {
+  if (window.google) {
+    google.accounts.id.initialize({
+      client_id: '413728857087-rb1kv75bb7tr04ii76veh0dv5kfe6te8.apps.googleusercontent.com',
+      callback: handleGoogleSignIn
+    });
+    google.accounts.id.renderButton(
+      document.getElementById('googleSignInBtn'),
+      { theme: 'outline', size: 'large', width: 280 }
+    );
+  }
+};
+
+async function handleGoogleSignIn(response) {
+  try {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential, role: currentRole })
+    });
+    const data = await res.json();
+    if (data.success) {
+      currentUser = data.data;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      localStorage.setItem('offlineUser', JSON.stringify(currentUser));
+      showToast(`Welcome, ${currentUser.name}!`, 'green');
+      showApp();
+    } else {
+      showToast(data.error || 'Google login failed!', 'red');
+    }
+  } catch (err) {
+    showToast('Google login failed! Check internet.', 'red');
+  }
+}
+
 // Set Role
 function setRole(role) {
   currentRole = role;
-  if (role === 'doctor') {
-    document.getElementById('doctorRoleBtn').className = 'flex-1 py-2 rounded-lg bg-sky-600 text-white font-semibold text-sm';
-    document.getElementById('patientRoleBtn').className = 'flex-1 py-2 rounded-lg bg-gray-100 text-gray-600 font-semibold text-sm';
-  } else {
-    document.getElementById('patientRoleBtn').className = 'flex-1 py-2 rounded-lg bg-sky-600 text-white font-semibold text-sm';
-    document.getElementById('doctorRoleBtn').className = 'flex-1 py-2 rounded-lg bg-gray-100 text-gray-600 font-semibold text-sm';
-  }
+  document.getElementById('doctorRoleBtn').classList.toggle('active', role === 'doctor');
+  document.getElementById('patientRoleBtn').classList.toggle('active', role === 'patient');
+  document.getElementById('receptionRoleBtn').classList.toggle('active', role === 'reception');
+  document.getElementById('regSpecialization').classList.toggle('hidden', role !== 'doctor');
 }
 
 // Show Register/Login Forms
@@ -25,22 +58,64 @@ function showLogin() {
 }
 
 // Show Main App
-function showApp() {
+async function loadDoctors() {
+  try {
+    const res = await fetch('/api/doctors');
+    const data = await res.json();
+    const select = document.getElementById('doctor');
+    const noDoctorsMsg = document.getElementById('noDoctorsMsg');
+    select.innerHTML = '<option value="">Select Doctor</option>';
+    if (data.success && data.data.length > 0) {
+      data.data.forEach(doc => {
+        const opt = document.createElement('option');
+        opt.value = doc.name;
+        opt.textContent = `${doc.name} — ${doc.specialization}`;
+        select.appendChild(opt);
+      });
+      noDoctorsMsg.classList.add('hidden');
+    } else {
+      noDoctorsMsg.classList.remove('hidden');
+    }
+  } catch (err) {
+    console.log('Failed to load doctors:', err);
+  }
+}
+
+async function showApp() {
   document.getElementById('loginPage').classList.add('hidden');
   document.getElementById('mainApp').classList.remove('hidden');
-  document.getElementById('roleTag').textContent = currentUser.role === 'doctor' ? 'Doctor' : 'Patient';
+  const roleLabels = { doctor: 'Doctor', patient: 'Patient', reception: 'Reception' };
+  document.getElementById('roleTag').textContent = roleLabels[currentUser.role] || currentUser.role;
+  document.getElementById('greetName').textContent = currentUser.name || 'there';
+
   if (currentUser.role === 'patient') {
     document.getElementById('btn-dashboard').classList.add('hidden');
+    document.getElementById('quickDashboardBtn').classList.add('hidden');
     document.getElementById('btn-register').textContent = 'Book Appointment';
+    document.getElementById('quickRegisterLabel').innerHTML = 'Book<br/>Appointment';
+    document.getElementById('quickPatientsLabel').innerHTML = 'My<br/>Appointments';
+    showTab('register');
+  } else if (currentUser.role === 'reception') {
+    document.getElementById('btn-dashboard').classList.add('hidden');
+    document.getElementById('quickDashboardBtn').classList.add('hidden');
+    document.getElementById('btn-register').textContent = 'Register';
+    document.getElementById('quickRegisterLabel').innerHTML = 'Register<br/>Patient';
+    document.getElementById('quickPatientsLabel').innerHTML = 'Reception<br/>Patients';
     showTab('register');
   } else {
     document.getElementById('btn-dashboard').classList.remove('hidden');
+    document.getElementById('quickDashboardBtn').classList.remove('hidden');
     document.getElementById('btn-register').textContent = 'Register';
+    document.getElementById('quickRegisterLabel').innerHTML = 'Register<br/>Patient';
+    document.getElementById('quickPatientsLabel').innerHTML = 'My<br/>Patients';
     showTab('dashboard');
   }
   updateStatus2();
+  loadDoctors();
   loadPatients();
   loadStats();
+  const dateInput = document.getElementById('date');
+  if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
 }
 
 // Register
@@ -48,16 +123,28 @@ async function register() {
   const name = document.getElementById('regName').value;
   const email = document.getElementById('regEmail').value;
   const password = document.getElementById('regPassword').value;
+  const specialization = currentRole === 'doctor' ? document.getElementById('regSpecialization').value : '';
   if (!name || !email || !password) { showToast('Badha fields bharo!', 'yellow'); return; }
   try {
     const res = await fetch('/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password, role: currentRole })
+      body: JSON.stringify({ name, email, password, role: currentRole, specialization })
     });
     const data = await res.json();
     if (data.success) {
       showToast('Registered! Login karo!', 'green');
+      // Log this account creation to blockchain too (permanent proof of signup)
+      fetch('/api/blockchain/log-event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: email,
+          userName: name,
+          eventType: 'ACCOUNT_REGISTERED',
+          details: `Role: ${currentRole}, at ${new Date().toISOString()}`
+        })
+      }).catch(err => console.log('Blockchain signup log failed:', err));
       showLogin();
     } else {
       showToast('' + data.message, 'red');
@@ -105,6 +192,17 @@ async function login() {
       currentUser = data.data;
       localStorage.setItem('currentUser', JSON.stringify(currentUser));
       localStorage.setItem('offlineUser', JSON.stringify(currentUser));
+      // Log this login to blockchain too (permanent proof of access)
+      fetch('/api/blockchain/log-event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.email,
+          userName: currentUser.name,
+          eventType: 'LOGIN',
+          details: `Role: ${currentUser.role}, at ${new Date().toISOString()}`
+        })
+      }).catch(err => console.log('Blockchain login log failed:', err));
       showApp();
     } else {
       showToast('Invalid email or password!', 'red');
@@ -132,8 +230,37 @@ function logout() {
   localStorage.setItem('offlineUser', localStorage.getItem('currentUser'));
   currentUser = null;
   localStorage.removeItem('currentUser');
+  document.querySelector('.fixed.inset-0')?.remove();
   document.getElementById('mainApp').classList.add('hidden');
   document.getElementById('loginPage').classList.remove('hidden');
+}
+
+// Profile view
+function showProfile() {
+  const roleLabels = { doctor: 'Doctor', patient: 'Patient', reception: 'Reception' };
+  showModal('My Account', `
+    <div class="text-center mb-4">
+      <div class="w-16 h-16 gradient-brand rounded-full flex items-center justify-center mx-auto mb-3 text-2xl text-white font-bold">
+        ${(currentUser.name || '?').charAt(0).toUpperCase()}
+      </div>
+      <h3 class="font-bold text-lg text-slate-800">${currentUser.name}</h3>
+      <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full font-semibold">${roleLabels[currentUser.role] || currentUser.role}</span>
+    </div>
+    <div class="space-y-2 mb-5">
+      <div class="flex justify-between text-sm border-b border-slate-100 pb-2">
+        <span class="text-slate-400">Email</span>
+        <span class="text-slate-700 font-medium">${currentUser.email}</span>
+      </div>
+      ${currentUser.specialization ? `
+      <div class="flex justify-between text-sm border-b border-slate-100 pb-2">
+        <span class="text-slate-400">Specialization</span>
+        <span class="text-slate-700 font-medium">${currentUser.specialization}</span>
+      </div>` : ''}
+    </div>
+    <button onclick="logout()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-3 rounded-xl">
+      🚪 Logout
+    </button>
+  `);
 }
 
 // Auto Login
@@ -263,18 +390,45 @@ async function submitPatient(e) {
       const data = await res.json();
       if (data.success) {
         showToast('Patient saved successfully!', 'green');
+
+        // Also save this registration to the blockchain (permanent, tamper-proof entry #1 for this patient)
+        try {
+          const bcRes = await fetch('/api/blockchain/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              patientId: data.data._id,
+              doctorName: patient.doctor || 'Unassigned',
+              diagnosis: patient.problem,
+              prescription: 'Registered — appointment ' + patient.date + ' ' + patient.time
+            })
+          });
+          const bcData = await bcRes.json();
+          if (bcRes.ok && bcData.success) {
+            showToast('Registration also saved to blockchain ✓', 'green');
+          } else {
+            console.log('Blockchain registration save failed:', bcData.error || bcData);
+          }
+        } catch (err) {
+          console.log('Blockchain registration save error:', err);
+        }
+
         loadPatients();
         loadStats();
+        document.getElementById('patientForm').reset();
+      } else {
+        showToast(data.error || 'Save failed!', 'red');
       }
     } catch (err) {
       await saveOffline(patient);
       showToast('Saved offline!', 'yellow');
+      document.getElementById('patientForm').reset();
     }
   } else {
     await saveOffline(patient);
     showToast('No internet! Saved offline.', 'yellow');
+    document.getElementById('patientForm').reset();
   }
-  document.getElementById('patientForm').reset();
 }
 
 // Search
@@ -303,6 +457,17 @@ async function updateStatus(id, status) {
       body: JSON.stringify({ status })
     });
     showToast(`Status updated to ${status}!`, 'green');
+    // Log this status change to blockchain too
+    fetch('/api/blockchain/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        patientId: id,
+        doctorName: currentUser.name,
+        diagnosis: 'STATUS_UPDATE',
+        prescription: `Status changed to ${status} at ${new Date().toISOString()}`
+      })
+    }).catch(err => console.log('Blockchain status log failed:', err));
     loadPatients();
     loadStats();
   } catch (err) {
@@ -311,8 +476,24 @@ async function updateStatus(id, status) {
 }
 
 // Delete Patient
-async function deletePatient(id) {
-  if (!confirm('Are you sure you want to delete this patient?')) return;
+function deletePatient(id) {
+  showModal('Delete Patient?', `
+    <p class="text-slate-500 mb-5">Aa patient no record permanently delete thai jashe. Aa action pacha lai shakay nahi.</p>
+    <div class="flex gap-3">
+      <button onclick="document.querySelector('.fixed.inset-0')?.remove()"
+        class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-3 rounded-xl">
+        Cancel
+      </button>
+      <button onclick="confirmDeletePatient('${id}')"
+        class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-xl">
+        Yes, Delete
+      </button>
+    </div>
+  `);
+}
+
+async function confirmDeletePatient(id) {
+  document.querySelector('.fixed.inset-0')?.remove();
   try {
     await fetch(`/api/patients/${id}`, { method: 'DELETE' });
     showToast('Patient deleted!', 'red');
@@ -324,9 +505,22 @@ async function deletePatient(id) {
 }
 
 // Add Prescription
-async function addPrescription(id) {
-  const prescription = prompt('Enter prescription:');
-  if (!prescription) return;
+function addPrescription(id) {
+  showModal('Add Prescription', `
+    <textarea id="rxInput" rows="4" placeholder="Enter prescription / medicines / instructions..."
+      class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-4 focus:outline-none"></textarea>
+    <button onclick="submitPrescription('${id}')"
+      class="btn-primary w-full font-bold py-3 rounded-xl">
+      Save Prescription
+    </button>
+  `);
+  setTimeout(() => document.getElementById('rxInput')?.focus(), 100);
+}
+
+async function submitPrescription(id) {
+  const prescription = document.getElementById('rxInput').value.trim();
+  if (!prescription) { showToast('Prescription khali na rakho!', 'yellow'); return; }
+  document.querySelector('.fixed.inset-0')?.remove();
   try {
     // Save to MongoDB
     const res = await fetch(`/api/patients/${id}/prescription`, {
@@ -336,24 +530,38 @@ async function addPrescription(id) {
     });
     const data = await res.json();
     if (data.success) {
-      // Save to Blockchain
-      const patient = data.data;
-      try {
-        await fetch('/api/blockchain/save', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            patientId: patient._id,
-            doctorName: currentUser.name,
-            diagnosis: patient.problem || 'N/A',
-            prescription: prescription
-          })
-        });
-        showToast('Prescription added & saved to blockchain! ✓', 'green');
-      } catch (err) {
-        showToast('Prescription saved (blockchain sync failed)', 'yellow');
-      }
-      loadPatients();
+    // Save to Blockchain
+const patient = data.data;
+try {
+  const bcRes = await fetch('/api/blockchain/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      patientId: patient._id,
+      doctorName: currentUser.name,
+      diagnosis: patient.problem || 'N/A',
+      prescription: prescription
+    })
+  });
+
+  const bcData = await bcRes.json();
+
+  if (bcRes.ok && bcData.success) {
+    showToast('Prescription added & saved to blockchain! ✓', 'green');
+  } else {
+    console.log('Blockchain save failed:', bcData.error || bcData);
+    showToast(
+      'Prescription saved (blockchain sync failed: ' +
+      (bcData.error || 'unknown error') + ')',
+      'yellow'
+    );
+  }
+} catch (err) {
+  console.log('Blockchain save error:', err);
+  showToast('Prescription saved (blockchain sync failed)', 'yellow');
+}
+
+loadPatients();
     }
   } catch (err) {
     showToast('Failed!', 'red');
@@ -419,9 +627,13 @@ async function loadPatients() {
     return;
   }
   try {
-    const url = currentUser.role === 'patient'
-      ? `/api/patients?email=${currentUser.email}`
-      : '/api/patients';
+    let url = '/api/patients';
+    if (currentUser.role === 'patient') {
+      url = `/api/patients?email=${currentUser.email}`;
+    } else if (currentUser.role === 'doctor') {
+      url = `/api/patients?doctor=${encodeURIComponent(currentUser.name)}`;
+    }
+    // reception role sees everyone — no filter
     const res = await fetch(url);
     const data = await res.json();
     localStorage.setItem('cachedPatients', JSON.stringify(data.data));
@@ -479,11 +691,18 @@ function renderPatients(patients, isOffline) {
         </button>
         <button onclick="viewBlockchainHistory('${p._id}', '${p.name}')"
           class="flex-1 text-xs bg-indigo-500 hover:bg-indigo-600 text-white py-1 rounded-lg">
-          Chain
+          ⛓️ View Blockchain History
         </button>
         <button onclick="deletePatient('${p._id}')"
           class="flex-1 text-xs bg-red-500 hover:bg-red-600 text-white py-1 rounded-lg">
           Del
+        </button>
+      </div>` : ''}
+      ${!isOffline && (currentUser.role === 'patient' || currentUser.role === 'reception') ? `
+      <div class="flex gap-2 mt-3 flex-wrap">
+        <button onclick="viewBlockchainHistory('${p._id}', '${p.name}')"
+          class="flex-1 text-xs bg-indigo-500 hover:bg-indigo-600 text-white py-1 rounded-lg">
+          ⛓️ View Blockchain History
         </button>
       </div>` : ''}
     </div>
@@ -553,7 +772,7 @@ function showToast(message, color) {
 function toggleDarkMode() {
   document.documentElement.classList.toggle('dark');
   const btn = document.getElementById('darkModeBtn');
-  btn.textContent = document.documentElement.classList.contains('dark') ? '' : '';
+  btn.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
 }
 
 // Tab Switch
@@ -563,11 +782,9 @@ function showTab(tab) {
   document.getElementById('patientsTab').classList.add('hidden');
   document.getElementById(tab + 'Tab').classList.remove('hidden');
   document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.classList.remove('bg-sky-600', 'text-white');
-    btn.classList.add('text-gray-600');
+    btn.classList.remove('active');
   });
-  document.getElementById('btn-' + tab).classList.add('bg-sky-600', 'text-white');
-  document.getElementById('btn-' + tab).classList.remove('text-gray-600');
+  document.getElementById('btn-' + tab).classList.add('active');
 }
 
 // Init

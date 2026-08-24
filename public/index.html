@@ -4,191 +4,413 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>HealthCare Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="manifest" href="/manifest.json"/>
-  <meta name="theme-color" content="#0ea5e9"/>
+  <meta name="theme-color" content="#2563eb"/>
+  <style>
+    :root {
+      --brand-1: #0891b2;   /* teal */
+      --brand-2: #2563eb;   /* blue */
+    }
+    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body {
+      background: radial-gradient(circle at 10% 0%, #d6f5f0 0%, transparent 40%),
+                  radial-gradient(circle at 90% 15%, #dbe8ff 0%, transparent 45%),
+                  radial-gradient(circle at 20% 90%, #e8dcff 0%, transparent 40%),
+                  linear-gradient(160deg, #f4f8ff 0%, #eefcf7 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .gradient-brand { background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .card { background: #fff; border-radius: 1.25rem; box-shadow: 0 2px 8px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04); border: 1px solid rgba(15,23,42,.04); transition: box-shadow .25s ease, transform .25s ease; }
+    .card:hover { box-shadow: 0 12px 28px rgba(15,23,42,.10); transform: translateY(-2px); }
+
+    .btn-primary { background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); color: #fff; transition: filter .2s ease, transform .2s ease, box-shadow .2s ease; box-shadow: 0 6px 16px rgba(37,99,235,.28); }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .input-field { transition: border-color .2s ease, box-shadow .2s ease; }
+    .input-field:focus { border-color: var(--brand-2); box-shadow: 0 0 0 4px rgba(37,99,235,.12); }
+
+    .role-btn { background: #f1f5f9; color: #64748b; transition: all .25s ease; }
+    .role-btn.active { background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,.30); }
+
+    .tab-btn { color: #64748b; background: #fff; border-bottom: 3px solid transparent; transition: all .25s ease; }
+    .tab-btn.active { color: #0f172a; background: linear-gradient(180deg, #ffffff, #eff6ff); border-bottom: 3px solid var(--brand-2); }
+    .tab-btn:hover:not(.active) { background: #f8fafc; color: #334155; }
+
+    .stat-icon { width: 44px; height: 44px; border-radius: 12px; display:flex; align-items:center; justify-content:center; font-size: 20px; }
+
+    header.app-header { background: linear-gradient(120deg, var(--brand-1), var(--brand-2)); }
+
+    .glass-tabs { background: rgba(255,255,255,.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+    .stat-card { border-radius: 1.25rem; padding: 1.25rem; color: #fff; box-shadow: 0 10px 24px rgba(15,23,42,.12); transition: transform .25s ease, box-shadow .25s ease; }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15,23,42,.18); }
+    .stat-card .stat-icon { background: rgba(255,255,255,.22); color: #fff; }
+    .stat-card p { color: rgba(255,255,255,.85); }
+    .stat-card h2 { color: #fff; }
+    .stat-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .stat-indigo { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .stat-amber { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .stat-emerald { background: linear-gradient(135deg, #10b981, #059669); }
+
+    /* ===== App-style Greeting Header ===== */
+    .greet-header { background: linear-gradient(120deg, var(--brand-1), var(--brand-2)); border-radius: 0 0 28px 28px; padding: 20px 20px 60px; color: #fff; }
+    .greet-search { background: #fff; border-radius: 16px; padding: 12px 16px; display:flex; align-items:center; gap:10px; box-shadow: 0 10px 24px rgba(15,23,42,.12); margin-top: -34px; position: relative; z-index: 10; }
+
+    /* ===== Quick Action Icon Grid ===== */
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+    .quick-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+    .quick-icon { width: 56px; height: 56px; border-radius: 50%; display:flex; align-items:center; justify-content:center; font-size: 24px; box-shadow: 0 6px 16px rgba(15,23,42,.10); transition: transform .2s ease; }
+    .quick-item:hover .quick-icon { transform: translateY(-4px) scale(1.05); }
+    .quick-label { font-size: 12px; font-weight: 600; color: #334155; text-align: center; line-height: 1.2; }
+
+    /* ===== Promo Banner ===== */
+    .promo-banner { border-radius: 20px; padding: 20px; display:flex; align-items:center; gap: 16px; box-shadow: 0 10px 24px rgba(15,23,42,.10); }
+    .promo-doctor-1 { background: linear-gradient(120deg, #fff, #eef4ff); }
+    .promo-doctor-2 { background: linear-gradient(120deg, var(--brand-1), var(--brand-2)); color: #fff; }
+
+    /* ===== Bottom Nav ===== */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; box-shadow: 0 -4px 16px rgba(15,23,42,.10); display:flex; justify-content: space-around; padding: 8px 0 10px; z-index: 40; }
+    .bottom-nav .tab-btn { flex-direction: column; display:flex; align-items:center; gap: 3px; font-size: 11px; padding: 4px 8px; border-radius: 12px; border-bottom: none !important; background: none !important; }
+    .bottom-nav .tab-btn.hidden { display: none !important; }
+    .bottom-nav .tab-btn .nav-ic { font-size: 22px; }
+    .bottom-nav .tab-btn.active { color: var(--brand-2); }
+    .bottom-nav .tab-btn:not(.active) { color: #94a3b8; }
+    main.app-main { padding-bottom: 90px; }
+
+    .fade-in { animation: fadeIn .4s ease both; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(6px);} to { opacity:1; transform: translateY(0);} }
+
+    /* ===== Login Page Split Layout ===== */
+    .login-wrapper { min-height: 100vh; display: flex; }
+    .login-wrapper.hidden { display: none !important; }
+    .login-art {
+      position: relative;
+      flex: 1.1;
+      background: linear-gradient(150deg, #0891b2 0%, #2563eb 60%, #1d4ed8 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px;
+    }
+    .login-art::before, .login-art::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+    }
+    .login-art::before { width: 420px; height: 420px; top: -120px; left: -100px; }
+    .login-art::after { width: 300px; height: 300px; bottom: -80px; right: -60px; background: rgba(255,255,255,0.06); }
+    .login-art-inner { position: relative; z-index: 2; color: #fff; text-align: center; max-width: 420px; }
+    .login-art-inner h2 { font-size: 2rem; font-weight: 800; margin-top: 28px; line-height: 1.3; }
+    .login-art-inner p { color: rgba(255,255,255,.85); margin-top: 14px; font-size: 1rem; line-height: 1.6; }
+    .pulse-line { animation: pulseMove 3.2s linear infinite; stroke-dasharray: 6 6; }
+    @keyframes pulseMove { to { stroke-dashoffset: -120; } }
+    .float-dot { animation: floaty 4s ease-in-out infinite; }
+    @keyframes floaty { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-10px);} }
+
+    .login-form-side {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      background: linear-gradient(160deg, #f8fbff 0%, #ffffff 60%);
+    }
+
+    @media (max-width: 900px) {
+      .login-wrapper { flex-direction: column; }
+      .login-art { flex: none; min-height: 220px; padding: 30px; }
+      .login-art-inner h2 { font-size: 1.4rem; margin-top: 14px; }
+      .login-art-inner p { display: none; }
+      .login-art svg { width: 120px; }
+    }
+  </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="min-h-screen">
 
-  <!-- Login Page -->
-  <div id="loginPage" class="min-h-screen flex items-center justify-center">
-    <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
-      <div class="text-center mb-8">
-        <span class="text-5xl"></span>
-        <h1 class="text-2xl font-bold text-gray-800 mt-2">HealthCare Pro</h1>
-        <p class="text-gray-400 text-sm">Offline-First Healthcare System</p>
+  
+  <div id="loginPage" class="login-wrapper">
+
+    
+    <div class="login-art">
+      <div class="login-art-inner fade-in">
+        <svg viewBox="0 0 240 200" width="200" class="mx-auto">
+          
+          <circle class="float-dot" cx="30" cy="40" r="5" fill="rgba(255,255,255,.5)"/>
+          <circle class="float-dot" cx="210" cy="30" r="4" fill="rgba(255,255,255,.4)" style="animation-delay:.6s"/>
+          <circle class="float-dot" cx="200" cy="160" r="6" fill="rgba(255,255,255,.35)" style="animation-delay:1.2s"/>
+
+          
+          <rect x="55" y="70" width="130" height="90" rx="16" fill="rgba(255,255,255,.14)"/>
+          <rect x="55" y="70" width="130" height="26" rx="10" fill="rgba(255,255,255,.22)"/>
+
+      
+          <rect x="107" y="105" width="26" height="8" rx="3" fill="#ffffff"/>
+          <rect x="116" y="96" width="8" height="26" rx="3" fill="#ffffff"/>
+
+        
+          <polyline class="pulse-line" points="60,150 90,150 100,130 112,168 122,140 132,150 190,150"
+            fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2>Care that reaches everyone —<br/>online or off.</h2>
+        <p>Register patients, manage prescriptions and keep every record safely synced on the blockchain — even without internet.</p>
       </div>
+    </div>
 
-      <!-- Role Select -->
-      <div class="flex gap-2 mb-6">
-        <button onclick="setRole('doctor')" id="doctorRoleBtn"
-          class="flex-1 py-2 rounded-lg bg-sky-600 text-white font-semibold text-sm">
-          Doctor
-        </button>
-        <button onclick="setRole('patient')" id="patientRoleBtn"
-          class="flex-1 py-2 rounded-lg bg-gray-100 text-gray-600 font-semibold text-sm">
-          Patient
-        </button>
+    
+    <div class="login-form-side">
+      <div class="card p-8 w-full max-w-md fade-in">
+        <div class="text-center mb-8">
+          <div class="w-16 h-16 gradient-brand rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+            <span class="text-3xl">🏥</span>
+          </div>
+          <h1 class="text-2xl font-extrabold gradient-text">HealthCare Pro</h1>
+          <p class="text-slate-400 text-sm mt-1">Offline-First Healthcare System</p>
+        </div>
+
+        
+        <div class="flex gap-2 mb-6">
+          <button onclick="setRole('doctor')" id="doctorRoleBtn"
+            class="role-btn active flex-1 py-2.5 rounded-xl font-semibold text-xs">
+            🩺 Doctor
+          </button>
+          <button onclick="setRole('patient')" id="patientRoleBtn"
+            class="role-btn flex-1 py-2.5 rounded-xl font-semibold text-xs">
+            🧑 Patient
+          </button>
+          <button onclick="setRole('reception')" id="receptionRoleBtn"
+            class="role-btn flex-1 py-2.5 rounded-xl font-semibold text-xs">
+            🗂️ Reception
+          </button>
+        </div>
+
+  
+        <div id="loginForm">
+          <input id="loginEmail" type="email" placeholder="Email"
+            class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-3 focus:outline-none"/>
+          <input id="loginPassword" type="password" placeholder="Password"
+            class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-4 focus:outline-none"/>
+          <button onclick="login()"
+            class="btn-primary w-full font-bold py-3 rounded-xl mb-3">
+            Login
+          </button>
+          <button onclick="showRegister()"
+            class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-2.5 rounded-xl text-sm transition-colors mb-4">
+            New User? Register
+          </button>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="flex-1 h-px bg-slate-200"></div>
+            <span class="text-xs text-slate-400">OR</span>
+            <div class="flex-1 h-px bg-slate-200"></div>
+          </div>
+          <div id="googleSignInBtn" class="flex justify-center"></div>
+        </div>
+
+        
+        <div id="registerForm" class="hidden">
+          <input id="regName" type="text" placeholder="Full Name"
+            class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-3 focus:outline-none"/>
+          <input id="regEmail" type="email" placeholder="Email"
+            class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-3 focus:outline-none"/>
+          <input id="regPassword" type="password" placeholder="Password"
+            class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-3 focus:outline-none"/>
+          <select id="regSpecialization" class="hidden input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-4 focus:outline-none">
+            <option value="General Physician">General Physician</option>
+            <option value="Cardiology">Cardiology</option>
+            <option value="Orthopedic">Orthopedic</option>
+            <option value="Pediatrics">Pediatrics</option>
+            <option value="Dermatology">Dermatology</option>
+            <option value="ENT">ENT</option>
+            <option value="Gynecology">Gynecology</option>
+            <option value="Neurology">Neurology</option>
+          </select>
+          <button onclick="register()"
+            class="btn-primary w-full font-bold py-3 rounded-xl mb-3">
+            Register
+          </button>
+          <button onclick="showLogin()"
+            class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-2.5 rounded-xl text-sm transition-colors">
+            Already have account? Login
+          </button>
+        </div>
       </div>
-
-      <!-- Login Form -->
-      <div id="loginForm">
-        <input id="loginEmail" type="email" placeholder="Email"
-          class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-sky-400"/>
-        <input id="loginPassword" type="password" placeholder="Password"
-          class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-sky-400"/>
-        <button onclick="login()"
-          class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl mb-3">
-          Login
-        </button>
-        <button onclick="showRegister()"
-          class="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold py-2 rounded-xl text-sm">
-          New User? Register
-        </button>
-      </div>
-
-      <!-- Register Form -->
-      <div id="registerForm" class="hidden">
-        <input id="regName" type="text" placeholder="Full Name"
-          class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-sky-400"/>
-        <input id="regEmail" type="email" placeholder="Email"
-          class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-sky-400"/>
-        <input id="regPassword" type="password" placeholder="Password"
-          class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-sky-400"/>
-        <button onclick="register()"
-          class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl mb-3">
-          Register
-        </button>
-        <button onclick="showLogin()"
-          class="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold py-2 rounded-xl text-sm">
-          Already have account? Login
-        </button>
-      </div>
-
     </div>
   </div>
-
-  <!-- Main App -->
   <div id="mainApp" class="hidden">
 
-    <!-- Header -->
-    <header class="bg-sky-600 text-white py-4 px-6 shadow-lg sticky top-0 z-40">
-      <div class="max-w-5xl mx-auto flex justify-between items-center">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl"></span>
-          <h1 class="text-xl font-bold">HealthCare Pro</h1>
-          <span id="roleTag" class="text-xs bg-white text-sky-600 px-2 py-1 rounded-full font-semibold"></span>
-        </div>
-        <div class="flex items-center gap-4">
-          <div class="flex items-center gap-2">
-            <div id="statusIndicator" class="w-3 h-3 rounded-full bg-green-400"></div>
-            <span id="statusText" class="text-green-300 font-semibold text-sm">Online</span>
+    
+    <header class="greet-header">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-sm text-white/80">Welcome back</p>
+            <h1 class="text-xl font-bold">Hello, <span id="greetName">there</span> 👋</h1>
           </div>
-          <button onclick="logout()" class="text-xs bg-white text-sky-600 px-3 py-1 rounded-full font-semibold">Logout</button>
+          <div class="flex items-center gap-3">
+            <span id="roleTag" class="text-xs bg-white/90 text-blue-700 px-2.5 py-1 rounded-full font-semibold"></span>
+            <div class="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full">
+              <div id="statusIndicator" class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
+              <span id="statusText" class="text-green-100 font-semibold text-sm">Online</span>
+            </div>
+            <button onclick="logout()" class="text-xs bg-white/90 hover:bg-white text-blue-700 px-3 py-1.5 rounded-full font-semibold transition-colors">Logout</button>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Tabs -->
-    <div class="bg-white shadow-sm sticky top-16 z-30">
-      <div class="max-w-5xl mx-auto flex">
-        <button id="btn-dashboard" onclick="showTab('dashboard')"
-          class="tab-btn flex-1 py-3 text-sm font-semibold bg-sky-600 text-white transition-all">
-          Dashboard
-        </button>
-        <button id="btn-register" onclick="showTab('register')"
-          class="tab-btn flex-1 py-3 text-sm font-semibold text-gray-600 transition-all">
-          Register
-        </button>
-        <button id="btn-patients" onclick="showTab('patients')"
-          class="tab-btn flex-1 py-3 text-sm font-semibold text-gray-600 transition-all">
-          Patients
-        </button>
+    <div class="max-w-5xl mx-auto px-4">
+      
+      <div class="greet-search" onclick="showTab('patients'); setTimeout(()=>document.getElementById('searchInput').focus(),150)">
+        <span class="text-slate-400">🔍</span>
+        <span class="text-slate-400 text-sm">Search patients by name, phone...</span>
+      </div>
+
+      
+      <div class="quick-grid">
+        <div class="quick-item" onclick="showTab('register')">
+          <div class="quick-icon stat-blue">📝</div>
+          <span id="quickRegisterLabel" class="quick-label">Register<br/>Patient</span>
+        </div>
+        <div class="quick-item" onclick="showTab('patients')">
+          <div class="quick-icon stat-indigo">👥</div>
+          <span id="quickPatientsLabel" class="quick-label">My<br/>Patients</span>
+        </div>
+        <div class="quick-item" id="quickDashboardBtn" onclick="showTab('dashboard')">
+          <div class="quick-icon stat-emerald">📊</div>
+          <span class="quick-label">Reports</span>
+        </div>
+        <div class="quick-item" onclick="showToast('Support: +91 98765 43210', 'blue')">
+          <div class="quick-icon stat-amber">📞</div>
+          <span class="quick-label">Need<br/>Help</span>
+        </div>
+      </div>
+
+    
+      <div class="promo-banner promo-doctor-1 mt-6">
+        <svg width="70" height="70" viewBox="0 0 100 100">
+          <circle cx="50" cy="35" r="20" fill="#fcd9b6"/>
+          <path d="M20 95 Q20 60 50 60 Q80 60 80 95 Z" fill="#2563eb"/>
+          <rect x="44" y="52" width="12" height="14" fill="#fcd9b6"/>
+          <path d="M38 65 Q50 75 62 65" stroke="#fff" stroke-width="3" fill="none"/>
+          <circle cx="50" cy="80" r="5" fill="#fff"/>
+          <path d="M50 80 L50 68" stroke="#fff" stroke-width="3"/>
+        </svg>
+        <div class="flex-1">
+          <h3 class="font-bold text-slate-800">Offline-First Consultations</h3>
+          <p class="text-sm text-slate-500">Records sync to blockchain automatically once you're back online.</p>
+        </div>
+      </div>
+
+      <div class="promo-banner promo-doctor-2 mt-4 mb-6">
+        <div class="flex-1">
+          <h3 class="font-bold">Need Help?</h3>
+          <p class="text-sm text-white/85">Reach our support team anytime for assistance.</p>
+        </div>
+        <button onclick="showToast('Support: +91 98765 43210', 'blue')" class="bg-white text-blue-700 font-semibold text-sm px-4 py-2 rounded-xl whitespace-nowrap">📞 Call us</button>
       </div>
     </div>
 
-    <main class="max-w-5xl mx-auto px-4 py-8">
+    <main class="app-main max-w-5xl mx-auto px-4">
 
-      <!-- Dashboard Tab -->
-      <div id="dashboardTab">
+      
+      <div id="dashboardTab" class="fade-in">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">Overview</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <div class="bg-white rounded-2xl p-5 shadow text-center">
-            <p class="text-gray-400 text-sm">Total Patients</p>
-            <h2 id="totalPatients" class="text-3xl font-bold text-sky-600">0</h2>
+          <div class="stat-card stat-blue">
+            <div class="stat-icon mb-2">👥</div>
+            <p class="text-sm">Total Patients</p>
+            <h2 id="totalPatients" class="text-3xl font-extrabold">0</h2>
           </div>
-          <div class="bg-white rounded-2xl p-5 shadow text-center">
-            <p class="text-gray-400 text-sm">Today</p>
-            <h2 id="todayPatients" class="text-3xl font-bold text-indigo-600">0</h2>
+          <div class="stat-card stat-indigo">
+            <div class="stat-icon mb-2">📅</div>
+            <p class="text-sm">Today</p>
+            <h2 id="todayPatients" class="text-3xl font-extrabold">0</h2>
           </div>
-          <div class="bg-white rounded-2xl p-5 shadow text-center">
-            <p class="text-gray-400 text-sm">Pending</p>
-            <h2 id="pendingCount" class="text-3xl font-bold text-yellow-500">0</h2>
+          <div class="stat-card stat-amber">
+            <div class="stat-icon mb-2">⏳</div>
+            <p class="text-sm">Pending</p>
+            <h2 id="pendingCount" class="text-3xl font-extrabold">0</h2>
           </div>
-          <div class="bg-white rounded-2xl p-5 shadow text-center">
-            <p class="text-gray-400 text-sm">Done</p>
-            <h2 id="doneCount" class="text-3xl font-bold text-green-500">0</h2>
+          <div class="stat-card stat-emerald">
+            <div class="stat-icon mb-2">✅</div>
+            <p class="text-sm">Done</p>
+            <h2 id="doneCount" class="text-3xl font-extrabold">0</h2>
           </div>
         </div>
-        <div class="bg-white rounded-2xl shadow p-6 mb-8">
-          <h2 class="text-lg font-bold text-gray-800 mb-4">Patients by Doctor</h2>
-          <canvas id="doctorChart" height="100"></canvas>
+        <div class="card p-6 mb-8">
+          <h2 class="text-lg font-bold text-slate-800 mb-4">Patients by Doctor</h2>
+          <div class="h-64">
+            <canvas id="doctorChart"></canvas>
+          </div>
         </div>
-        <div class="bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded-xl text-center">
-          Offline feature active - Data saves locally when no internet!
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-center font-medium">
+          ⚡ Offline feature active — Data saves locally when no internet!
         </div>
       </div>
 
-      <!-- Register Tab -->
-      <div id="registerTab" class="hidden">
-        <div class="bg-white rounded-2xl shadow-md p-6">
-          <h2 class="text-xl font-bold text-gray-800 mb-6">New Patient Registration</h2>
+      
+      <div id="registerTab" class="hidden fade-in">
+        <div class="card p-6">
+          <h2 class="text-xl font-bold text-slate-800 mb-6">New Patient Registration</h2>
           <form id="patientForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="text-sm font-medium text-gray-600">Full Name</label>
+              <label class="text-sm font-medium text-slate-600">Full Name</label>
               <input id="name" type="text" required placeholder="Enter patient name"
-                class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"/>
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none"/>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-600">Age</label>
+              <label class="text-sm font-medium text-slate-600">Age</label>
               <input id="age" type="number" required placeholder="Enter age"
-                class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"/>
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none"/>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-600">Phone Number</label>
+              <label class="text-sm font-medium text-slate-600">Phone Number</label>
               <input id="phone" type="tel" required placeholder="Enter phone number"
-                class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"/>
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none"/>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-600">Problem / Symptoms</label>
+              <label class="text-sm font-medium text-slate-600">Problem / Symptoms</label>
               <input id="problem" type="text" required placeholder="Describe symptoms"
-                class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"/>
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none"/>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-600">Doctor</label>
+              <label class="text-sm font-medium text-slate-600">Doctor</label>
               <select id="doctor" required
-                class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400">
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none">
                 <option value="">Select Doctor</option>
-                 <option value="Dr. Parmar">Dr. Parmar - General</option>
-                <option value="Dr. Patel">Dr. Patel - General</option>
-                <option value="Dr. Shah">Dr. Shah - Cardiology</option>
-                <option value="Dr. Mehta">Dr. Mehta - Orthopedic</option>
-                <option value="Dr. Joshi">Dr. Joshi - Pediatrics</option>
               </select>
+              <p id="noDoctorsMsg" class="hidden text-xs text-amber-600 mt-1">Koi doctor registered nathi hju. Pehla doctor account banavo.</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-600">Appointment Date</label>
+              <label class="text-sm font-medium text-slate-600">Appointment Date</label>
               <input id="date" type="date" required
-                class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"/>
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none"/>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-600">Appointment Time</label>
+              <label class="text-sm font-medium text-slate-600">Appointment Time</label>
               <input id="time" type="time" required
-                class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"/>
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none"/>
             </div>
             <div class="md:col-span-2">
               <button type="submit"
-                class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl transition-all">
+                class="btn-primary w-full font-bold py-3 rounded-xl">
                 Register Patient
               </button>
             </div>
@@ -196,20 +418,40 @@
         </div>
       </div>
 
-      <!-- Patients Tab -->
-      <div id="patientsTab" class="hidden">
-        <div class="bg-white rounded-2xl shadow p-4 mb-6">
-          <input id="searchInput" type="text" placeholder="Search by name, phone, problem..."
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"/>
+      
+      <div id="patientsTab" class="hidden fade-in">
+        <div class="card p-4 mb-6">
+          <input id="searchInput" type="text" placeholder="🔍 Search by name, phone, problem..."
+            class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none"/>
         </div>
         <div id="patientList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <p class="text-gray-400 text-center col-span-2">Loading...</p>
+          <p class="text-slate-400 text-center col-span-2">Loading...</p>
         </div>
       </div>
 
     </main>
+
+
+    <div class="bottom-nav">
+      <button id="btn-dashboard" onclick="showTab('dashboard')" class="tab-btn active">
+        <span class="nav-ic">🏠</span>Home
+      </button>
+      <button id="btn-register" onclick="showTab('register')" class="tab-btn">
+        <span class="nav-ic">📝</span>Register
+      </button>
+      <button id="btn-patients" onclick="showTab('patients')" class="tab-btn">
+        <span class="nav-ic">👥</span>Patients
+      </button>
+      <button onclick="showProfile()" class="tab-btn">
+        <span class="nav-ic">👤</span>Account
+      </button>
+    </div>
   </div>
 
   <script src="/app.js"></script>
 </body>
-</html>
+</html> 
+
+
+
+
