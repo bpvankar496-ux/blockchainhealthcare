@@ -145,27 +145,27 @@
 </head>
 <body class="min-h-screen">
 
-  
+  <!-- Login Page -->
   <div id="loginPage" class="login-wrapper">
 
-    
+    <!-- Left: Illustration / Branding side -->
     <div class="login-art">
       <div class="login-art-inner fade-in">
         <svg viewBox="0 0 240 200" width="200" class="mx-auto">
-          
+          <!-- floating dots -->
           <circle class="float-dot" cx="30" cy="40" r="5" fill="rgba(255,255,255,.5)"/>
           <circle class="float-dot" cx="210" cy="30" r="4" fill="rgba(255,255,255,.4)" style="animation-delay:.6s"/>
           <circle class="float-dot" cx="200" cy="160" r="6" fill="rgba(255,255,255,.35)" style="animation-delay:1.2s"/>
 
-          
+          <!-- medical bag / card -->
           <rect x="55" y="70" width="130" height="90" rx="16" fill="rgba(255,255,255,.14)"/>
           <rect x="55" y="70" width="130" height="26" rx="10" fill="rgba(255,255,255,.22)"/>
 
-      
+          <!-- cross icon -->
           <rect x="107" y="105" width="26" height="8" rx="3" fill="#ffffff"/>
           <rect x="116" y="96" width="8" height="26" rx="3" fill="#ffffff"/>
 
-        
+          <!-- heartbeat line -->
           <polyline class="pulse-line" points="60,150 90,150 100,130 112,168 122,140 132,150 190,150"
             fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -174,7 +174,7 @@
       </div>
     </div>
 
-    
+    <!-- Right: Form side -->
     <div class="login-form-side">
       <div class="card p-8 w-full max-w-md fade-in">
         <div class="text-center mb-8">
@@ -185,7 +185,7 @@
           <p class="text-slate-400 text-sm mt-1">Offline-First Healthcare System</p>
         </div>
 
-        
+        <!-- Role Select -->
         <div class="flex gap-2 mb-6">
           <button onclick="setRole('doctor')" id="doctorRoleBtn"
             class="role-btn active flex-1 py-2.5 rounded-xl font-semibold text-xs">
@@ -201,7 +201,7 @@
           </button>
         </div>
 
-  
+        <!-- Login Form -->
         <div id="loginForm">
           <input id="loginEmail" type="email" placeholder="Email"
             class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-3 focus:outline-none"/>
@@ -223,7 +223,7 @@
           <div id="googleSignInBtn" class="flex justify-center"></div>
         </div>
 
-        
+        <!-- Register Form -->
         <div id="registerForm" class="hidden">
           <input id="regName" type="text" placeholder="Full Name"
             class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-3 focus:outline-none"/>
@@ -241,6 +241,8 @@
             <option value="Gynecology">Gynecology</option>
             <option value="Neurology">Neurology</option>
           </select>
+          <input id="regPhone" type="tel" placeholder="Contact number (patients/doctors dial this for help)"
+            class="hidden input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-4 focus:outline-none"/>
           <button onclick="register()"
             class="btn-primary w-full font-bold py-3 rounded-xl mb-3">
             Register
@@ -253,9 +255,11 @@
       </div>
     </div>
   </div>
+
+  <!-- Main App -->
   <div id="mainApp" class="hidden">
 
-    
+    <!-- Greeting Header -->
     <header class="greet-header">
       <div class="max-w-5xl mx-auto">
         <div class="flex justify-between items-start">
@@ -276,13 +280,13 @@
     </header>
 
     <div class="max-w-5xl mx-auto px-4">
-      
+      <!-- Floating Search -->
       <div class="greet-search" onclick="showTab('patients'); setTimeout(()=>document.getElementById('searchInput').focus(),150)">
         <span class="text-slate-400">🔍</span>
         <span class="text-slate-400 text-sm">Search patients by name, phone...</span>
       </div>
 
-      
+      <!-- Quick Action Icons -->
       <div class="quick-grid">
         <div class="quick-item" onclick="showTab('register')">
           <div class="quick-icon stat-blue">📝</div>
@@ -296,13 +300,13 @@
           <div class="quick-icon stat-emerald">📊</div>
           <span class="quick-label">Reports</span>
         </div>
-        <div class="quick-item" onclick="showToast('Support: +91 98765 43210', 'blue')">
+        <div class="quick-item" onclick="contactReception()">
           <div class="quick-icon stat-amber">📞</div>
           <span class="quick-label">Need<br/>Help</span>
         </div>
       </div>
 
-    
+      <!-- Promo Banner: Doctor illustration -->
       <div class="promo-banner promo-doctor-1 mt-6">
         <svg width="70" height="70" viewBox="0 0 100 100">
           <circle cx="50" cy="35" r="20" fill="#fcd9b6"/>
@@ -323,13 +327,13 @@
           <h3 class="font-bold">Need Help?</h3>
           <p class="text-sm text-white/85">Reach our support team anytime for assistance.</p>
         </div>
-        <button onclick="showToast('Support: +91 98765 43210', 'blue')" class="bg-white text-blue-700 font-semibold text-sm px-4 py-2 rounded-xl whitespace-nowrap">📞 Call us</button>
+        <button onclick="contactReception()" class="bg-white text-blue-700 font-semibold text-sm px-4 py-2 rounded-xl whitespace-nowrap">📞 Call us</button>
       </div>
     </div>
 
     <main class="app-main max-w-5xl mx-auto px-4">
 
-      
+      <!-- Dashboard Tab -->
       <div id="dashboardTab" class="fade-in">
         <h2 class="text-lg font-bold text-slate-800 mb-4">Overview</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -365,7 +369,7 @@
         </div>
       </div>
 
-      
+      <!-- Register Tab -->
       <div id="registerTab" class="hidden fade-in">
         <div class="card p-6">
           <h2 class="text-xl font-bold text-slate-800 mb-6">New Patient Registration</h2>
@@ -418,7 +422,7 @@
         </div>
       </div>
 
-      
+      <!-- Patients Tab -->
       <div id="patientsTab" class="hidden fade-in">
         <div class="card p-4 mb-6">
           <input id="searchInput" type="text" placeholder="🔍 Search by name, phone, problem..."
@@ -429,9 +433,17 @@
         </div>
       </div>
 
+      <!-- Inquiries Tab (Reception only) -->
+      <div id="inquiriesTab" class="hidden fade-in">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">Patient & Doctor Inquiries</h2>
+        <div id="inquiriesList">
+          <p class="text-slate-400 text-center py-4">Loading...</p>
+        </div>
+      </div>
+
     </main>
 
-
+    <!-- Bottom Nav -->
     <div class="bottom-nav">
       <button id="btn-dashboard" onclick="showTab('dashboard')" class="tab-btn active">
         <span class="nav-ic">🏠</span>Home
@@ -442,6 +454,9 @@
       <button id="btn-patients" onclick="showTab('patients')" class="tab-btn">
         <span class="nav-ic">👥</span>Patients
       </button>
+      <button id="btn-inquiries" onclick="showTab('inquiries')" class="tab-btn hidden">
+        <span class="nav-ic">💬</span>Inquiries
+      </button>
       <button onclick="showProfile()" class="tab-btn">
         <span class="nav-ic">👤</span>Account
       </button>
@@ -450,8 +465,4 @@
 
   <script src="/app.js"></script>
 </body>
-</html> 
-
-
-
-
+</html>

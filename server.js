@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import bodyParser from 'body-parser';
-import { Patient, User } from './db.js';
+import { Patient, User, Inquiry } from './db.js';
 import { OAuth2Client } from 'google-auth-library';
 const googleClient = new OAuth2Client('413728857087-rb1kv75bb7tr04ii76veh0dv5kfe6te8.apps.googleusercontent.com');
 import { addPatientRecord, getPatientHistory } from './blockchain.js';
@@ -13,6 +13,52 @@ const PORT = 3000;
 app.use(cors());
 app.use(bodyParser.json());
 app.use(express.static('public'));
+
+// Reception Inquiry System
+app.post('/api/inquiries', async (req, res) => {
+  try {
+    const { fromEmail, fromName, fromRole, message } = req.body;
+    const inquiry = new Inquiry({ fromEmail, fromName, fromRole, message });
+    await inquiry.save();
+    res.json({ success: true, data: inquiry });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/inquiries', async (req, res) => {
+  try {
+    const { email } = req.query;
+    const query = email ? { fromEmail: email } : {};
+    const inquiries = await Inquiry.find(query).sort({ createdAt: -1 });
+    res.json({ success: true, data: inquiries });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.patch('/api/inquiries/:id', async (req, res) => {
+  try {
+    const { reply } = req.body;
+    const inquiry = await Inquiry.findByIdAndUpdate(
+      req.params.id,
+      { reply, status: 'Replied' },
+      { new: true }
+    );
+    res.json({ success: true, data: inquiry });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/reception', async (req, res) => {
+  try {
+    const staff = await User.find({ role: 'reception' }, 'name email phone');
+    res.json({ success: true, data: staff });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
 
 app.get('/api/doctors', async (req, res) => {
   try {
@@ -163,10 +209,10 @@ app.post('/api/auth/google', async (req, res) => {
 
 app.post('/api/register', async (req, res) => {
   try {
-    const { name, email, password, role, specialization } = req.body;
+    const { name, email, password, role, specialization, phone } = req.body;
     const existing = await User.findOne({ email });
     if (existing) return res.json({ success: false, message: 'Email already exists' });
-    const user = new User({ name, email, password, role, specialization: specialization || '' });
+    const user = new User({ name, email, password, role, specialization: specialization || '', phone: phone || '' });
     await user.save();
     res.json({ success: true, data: user });
   } catch (err) {
@@ -220,5 +266,3 @@ app.get('/api/blockchain/history/:patientId', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);
 });
-
-

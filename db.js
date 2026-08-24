@@ -43,9 +43,21 @@ const userSchema = new mongoose.Schema({
   password: String,
   role: { type: String, enum: ['doctor', 'patient', 'reception'] },
   specialization: { type: String, default: '' },
+  phone: { type: String, default: '' },
   createdAt: { type: Date, default: Date.now }
 });
 
 const User = mongoose.model('User', userSchema);
-export { Patient, User };
 
+const inquirySchema = new mongoose.Schema({
+  fromEmail: String,
+  fromName: String,
+  fromRole: String,
+  message: String,
+  reply: { type: String, default: '' },
+  status: { type: String, enum: ['Open', 'Replied'], default: 'Open' },
+  createdAt: { type: Date, default: Date.now }
+});
+const Inquiry = mongoose.model('Inquiry', inquirySchema);
+
+export { Patient, User, Inquiry };

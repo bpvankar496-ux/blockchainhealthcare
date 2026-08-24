@@ -45,6 +45,7 @@ function setRole(role) {
   document.getElementById('patientRoleBtn').classList.toggle('active', role === 'patient');
   document.getElementById('receptionRoleBtn').classList.toggle('active', role === 'reception');
   document.getElementById('regSpecialization').classList.toggle('hidden', role !== 'doctor');
+  document.getElementById('regPhone').classList.toggle('hidden', role !== 'reception');
 }
 
 // Show Register/Login Forms
@@ -81,6 +82,113 @@ async function loadDoctors() {
   }
 }
 
+async function contactReception() {
+  showModal('Ask Reception', `
+    <p class="text-slate-500 text-sm mb-4">Reception ne message mokli tamaru sawal/help puchi shako. Reception jaldi j reply kari dese.</p>
+    <textarea id="inquiryInput" rows="4" placeholder="Tamaru message lakho... (jem: 'Mare appointment reschedule karvi chhe')"
+      class="input-field w-full px-4 py-2.5 border border-slate-200 rounded-xl mb-4 focus:outline-none"></textarea>
+    <button onclick="submitInquiry()" class="btn-primary w-full font-bold py-3 rounded-xl mb-3">
+      Send to Reception
+    </button>
+    <button onclick="viewMyInquiries()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-2.5 rounded-xl text-sm">
+      My Previous Messages
+    </button>
+  `);
+  setTimeout(() => document.getElementById('inquiryInput')?.focus(), 100);
+}
+
+async function submitInquiry() {
+  const message = document.getElementById('inquiryInput').value.trim();
+  if (!message) { showToast('Message lakho!', 'yellow'); return; }
+  try {
+    await fetch('/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fromEmail: currentUser.email,
+        fromName: currentUser.name,
+        fromRole: currentUser.role,
+        message
+      })
+    });
+    document.querySelector('.fixed.inset-0')?.remove();
+    showToast('Reception ne message mokli didhu! ✓', 'green');
+  } catch (err) {
+    showToast('Message mokalva ma error!', 'red');
+  }
+}
+
+async function viewMyInquiries() {
+  try {
+    const res = await fetch(`/api/inquiries?email=${currentUser.email}`);
+    const data = await res.json();
+    if (data.success && data.data.length > 0) {
+      const list = data.data.map(i => `
+        <div class="border-b border-slate-100 py-3">
+          <p class="text-sm text-slate-800 font-medium">${i.message}</p>
+          <p class="text-xs text-slate-400 mt-1">${new Date(i.createdAt).toLocaleString()}</p>
+          ${i.reply ? `<div class="bg-blue-50 text-blue-700 text-sm rounded-lg p-2 mt-2">💬 Reception: ${i.reply}</div>`
+            : `<span class="text-xs text-amber-500 font-semibold">⏳ Waiting for reply...</span>`}
+        </div>
+      `).join('');
+      showModal('My Messages', `<div class="space-y-1 max-h-96 overflow-y-auto">${list}</div>`);
+    } else {
+      showModal('My Messages', `<p class="text-slate-500 text-center py-4">Koi message nathi hju.</p>`);
+    }
+  } catch (err) {
+    showToast('Failed to load messages!', 'red');
+  }
+}
+
+// Reception side: view and reply to all inquiries
+async function loadInquiriesForReception() {
+  try {
+    const res = await fetch('/api/inquiries');
+    const data = await res.json();
+    const container = document.getElementById('inquiriesList');
+    if (!container) return;
+    if (data.success && data.data.length > 0) {
+      container.innerHTML = data.data.map(i => `
+        <div class="card p-4 mb-3">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <p class="font-semibold text-slate-800">${i.fromName} <span class="text-xs text-slate-400">(${i.fromRole})</span></p>
+              <p class="text-xs text-slate-400">${new Date(i.createdAt).toLocaleString()}</p>
+            </div>
+            <span class="text-xs font-semibold px-2 py-1 rounded-full ${i.status === 'Open' ? 'bg-amber-50 text-amber-600' : 'bg-green-50 text-green-600'}">${i.status}</span>
+          </div>
+          <p class="text-sm text-slate-700 mb-2">${i.message}</p>
+          ${i.reply ? `<div class="bg-blue-50 text-blue-700 text-sm rounded-lg p-2">💬 ${i.reply}</div>`
+            : `<div class="flex gap-2">
+                <input id="reply-${i._id}" type="text" placeholder="Reply lakho..." class="input-field flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none"/>
+                <button onclick="replyToInquiry('${i._id}')" class="bg-blue-500 hover:bg-blue-600 text-white text-sm px-4 rounded-lg font-semibold">Reply</button>
+              </div>`}
+        </div>
+      `).join('');
+    } else {
+      container.innerHTML = `<p class="text-slate-500 text-center py-4">Koi inquiry nathi hju.</p>`;
+    }
+  } catch (err) {
+    console.log('Failed to load inquiries:', err);
+  }
+}
+
+async function replyToInquiry(id) {
+  const reply = document.getElementById(`reply-${id}`).value.trim();
+  if (!reply) { showToast('Reply lakho!', 'yellow'); return; }
+  try {
+    await fetch(`/api/inquiries/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reply })
+    });
+    showToast('Reply sent! ✓', 'green');
+    loadInquiriesForReception();
+  } catch (err) {
+    showToast('Reply failed!', 'red');
+  }
+}
+
 async function showApp() {
   document.getElementById('loginPage').classList.add('hidden');
   document.getElementById('mainApp').classList.remove('hidden');
@@ -91,6 +199,7 @@ async function showApp() {
   if (currentUser.role === 'patient') {
     document.getElementById('btn-dashboard').classList.add('hidden');
     document.getElementById('quickDashboardBtn').classList.add('hidden');
+    document.getElementById('btn-inquiries').classList.add('hidden');
     document.getElementById('btn-register').textContent = 'Book Appointment';
     document.getElementById('quickRegisterLabel').innerHTML = 'Book<br/>Appointment';
     document.getElementById('quickPatientsLabel').innerHTML = 'My<br/>Appointments';
@@ -101,8 +210,10 @@ async function showApp() {
     document.getElementById('btn-register').textContent = 'Register';
     document.getElementById('quickRegisterLabel').innerHTML = 'Register<br/>Patient';
     document.getElementById('quickPatientsLabel').innerHTML = 'Reception<br/>Patients';
+    document.getElementById('btn-inquiries').classList.remove('hidden');
     showTab('register');
   } else {
+    document.getElementById('btn-inquiries').classList.add('hidden');
     document.getElementById('btn-dashboard').classList.remove('hidden');
     document.getElementById('quickDashboardBtn').classList.remove('hidden');
     document.getElementById('btn-register').textContent = 'Register';
@@ -124,12 +235,13 @@ async function register() {
   const email = document.getElementById('regEmail').value;
   const password = document.getElementById('regPassword').value;
   const specialization = currentRole === 'doctor' ? document.getElementById('regSpecialization').value : '';
+  const phone = currentRole === 'reception' ? document.getElementById('regPhone').value : '';
   if (!name || !email || !password) { showToast('Badha fields bharo!', 'yellow'); return; }
   try {
     const res = await fetch('/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password, role: currentRole, specialization })
+      body: JSON.stringify({ name, email, password, role: currentRole, specialization, phone })
     });
     const data = await res.json();
     if (data.success) {
@@ -530,38 +642,31 @@ async function submitPrescription(id) {
     });
     const data = await res.json();
     if (data.success) {
-    // Save to Blockchain
-const patient = data.data;
-try {
-  const bcRes = await fetch('/api/blockchain/save', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      patientId: patient._id,
-      doctorName: currentUser.name,
-      diagnosis: patient.problem || 'N/A',
-      prescription: prescription
-    })
-  });
-
-  const bcData = await bcRes.json();
-
-  if (bcRes.ok && bcData.success) {
-    showToast('Prescription added & saved to blockchain! ✓', 'green');
-  } else {
-    console.log('Blockchain save failed:', bcData.error || bcData);
-    showToast(
-      'Prescription saved (blockchain sync failed: ' +
-      (bcData.error || 'unknown error') + ')',
-      'yellow'
-    );
-  }
-} catch (err) {
-  console.log('Blockchain save error:', err);
-  showToast('Prescription saved (blockchain sync failed)', 'yellow');
-}
-
-loadPatients();
+      // Save to Blockchain
+      const patient = data.data;
+      try {
+        const bcRes = await fetch('/api/blockchain/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patientId: patient._id,
+            doctorName: currentUser.name,
+            diagnosis: patient.problem || 'N/A',
+            prescription: prescription
+          })
+        });
+        const bcData = await bcRes.json();
+        if (bcRes.ok && bcData.success) {
+          showToast('Prescription added & saved to blockchain! ✓', 'green');
+        } else {
+          console.log('Blockchain save failed:', bcData.error || bcData);
+          showToast('Prescription saved (blockchain sync failed: ' + (bcData.error || 'unknown error') + ')', 'yellow');
+        }
+      } catch (err) {
+        console.log('Blockchain save error:', err);
+        showToast('Prescription saved (blockchain sync failed)', 'yellow');
+      }
+      loadPatients();
     }
   } catch (err) {
     showToast('Failed!', 'red');
@@ -772,7 +877,7 @@ function showToast(message, color) {
 function toggleDarkMode() {
   document.documentElement.classList.toggle('dark');
   const btn = document.getElementById('darkModeBtn');
-  btn.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+  btn.textContent = document.documentElement.classList.contains('dark') ? '' : '';
 }
 
 // Tab Switch
@@ -780,11 +885,13 @@ function showTab(tab) {
   document.getElementById('dashboardTab').classList.add('hidden');
   document.getElementById('registerTab').classList.add('hidden');
   document.getElementById('patientsTab').classList.add('hidden');
+  document.getElementById('inquiriesTab').classList.add('hidden');
   document.getElementById(tab + 'Tab').classList.remove('hidden');
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.classList.remove('active');
   });
   document.getElementById('btn-' + tab).classList.add('active');
+  if (tab === 'inquiries') loadInquiriesForReception();
 }
 
 // Init
