@@ -1,0 +1,169 @@
+/* =========================================================
+   components.css — login card, header, tabs, dashboard/patient
+   cards, forms, buttons, toast, and dark mode overrides.
+   ========================================================= */
+
+/* ---------- Login card ---------- */
+#loginPage {
+  padding: 1.5rem;
+}
+#loginPage > div {
+  border: 1px solid rgba(14, 165, 233, 0.08);
+  box-shadow: var(--shadow-soft);
+  animation: rise 0.5s ease both;
+  backdrop-filter: blur(6px);
+}
+#loginPage .text-5xl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, var(--brand-500), var(--brand-700));
+  box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.55);
+  font-size: 2.1rem;
+}
+
+/* ---------- Header ---------- */
+header.bg-sky-600 {
+  background: linear-gradient(90deg, var(--brand-700) 0%, var(--brand-500) 100%) !important;
+  box-shadow: 0 6px 20px -8px rgba(2, 132, 199, 0.6);
+}
+header .text-2xl {
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+}
+#roleTag {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+}
+#statusIndicator {
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.25);
+}
+#statusIndicator.bg-green-400 { animation: pulse-dot 2s infinite; }
+
+/* ---------- Tabs ---------- */
+.tab-btn {
+  position: relative;
+  letter-spacing: 0.01em;
+}
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: 0;
+  width: 0%;
+  height: 3px;
+  background: var(--brand-700);
+  transform: translateX(-50%);
+  transition: width 0.25s ease;
+  border-radius: 3px 3px 0 0;
+}
+.tab-btn.bg-sky-600::after { width: 60%; }
+.tab-btn:hover:not(.bg-sky-600) {
+  background: var(--brand-50);
+  color: var(--brand-700) !important;
+}
+
+/* ---------- Cards (dashboard stats, forms, patient cards) ---------- */
+.bg-white.rounded-2xl,
+.bg-white.rounded-xl {
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#dashboardTab .grid > .bg-white:hover,
+#patientList > .bg-white:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -14px rgba(2, 132, 199, 0.35);
+}
+
+/* Dashboard stat numbers */
+#dashboardTab .grid h2 {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Offline banner */
+#dashboardTab .bg-yellow-100 {
+  border-style: dashed;
+  font-weight: 600;
+}
+
+/* ---------- Forms ---------- */
+input, select, textarea {
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+input:focus, select:focus, textarea:focus {
+  transform: translateY(-1px);
+}
+label.text-sm { letter-spacing: 0.01em; }
+
+/* ---------- Buttons ---------- */
+button {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+button:not(.tab-btn):hover {
+  filter: brightness(1.05);
+}
+button:active {
+  transform: scale(0.97);
+}
+#loginForm button[onclick="login()"],
+#registerForm button[onclick="register()"] {
+  box-shadow: 0 10px 20px -8px rgba(2, 132, 199, 0.55);
+}
+
+/* Patient card action buttons */
+#patientList .flex.gap-2 button {
+  box-shadow: 0 4px 10px -4px rgba(0,0,0,0.25);
+}
+
+/* ---------- Toast ---------- */
+#toast, .toast {
+  animation: slide-in 0.25s ease both;
+}
+
+/* ---------- Dark mode (toggled via .dark on <html>) ---------- */
+html.dark body {
+  background: radial-gradient(circle at top left, #0c4a6e33, transparent 55%),
+              #0f172a;
+}
+html.dark .bg-white {
+  background-color: #1e293b !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+html.dark .text-gray-800,
+html.dark .text-gray-600,
+html.dark .text-gray-700 {
+  color: #e2e8f0 !important;
+}
+html.dark .text-gray-400 {
+  color: #94a3b8 !important;
+}
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155 !important;
+}
+html.dark .bg-gray-100 {
+  background-color: #1e293b !important;
+}
+
+#darkModeBtn {
+  font-size: 1rem;
+  line-height: 1;
+  background: rgba(255,255,255,0.15);
+  border-radius: 999px;
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#dashboardTab, #registerTab, #patientsTab {
+  animation: rise 0.35s ease both;
+}

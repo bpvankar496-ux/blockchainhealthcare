@@ -1,0 +1,63 @@
+/* =========================================================
+   base.css — root variables, fonts, page background, global
+   resets. Loaded AFTER the Tailwind CDN script, so these
+   rules can safely override/extend utility classes.
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --brand-50:  #eff9ff;
+  --brand-100: #dff2ff;
+  --brand-500: #0ea5e9;
+  --brand-600: #0284c7;
+  --brand-700: #0369a1;
+  --brand-900: #0c4a6e;
+  --surface:   #ffffff;
+  --bg-grad-a: #e0f2fe;
+  --bg-grad-b: #f5f3ff;
+  --shadow-soft: 0 10px 30px -12px rgba(2, 132, 199, 0.25);
+  --shadow-card: 0 4px 14px -4px rgba(15, 23, 42, 0.08);
+  --radius-lg: 1.25rem;
+}
+
+/* ---------- Base ---------- */
+html, body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .font-bold, .font-extrabold {
+  font-family: 'Poppins', 'Inter', sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at top left, var(--bg-grad-a), transparent 55%),
+              radial-gradient(circle at bottom right, var(--bg-grad-b), transparent 55%),
+              #f8fafc;
+  min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #bae6fd;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #7dd3fc; }
+
+/* ---------- Animations (shared by components.css) ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6), 0 0 0 3px rgba(255,255,255,0.25); }
+  50%      { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0), 0 0 0 3px rgba(255,255,255,0.25); }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

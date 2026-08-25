@@ -1,0 +1,8 @@
+/* =========================================================
+   doctor.css — role-specific overrides for the doctor view.
+   The current UI is a single shared shell (index.html) used by
+   all three roles, styled entirely by base.css/components.css,
+   so there are no doctor-only rules yet. Add role-scoped
+   overrides here (e.g. scoped under a body[data-role="doctor"]
+   selector) as the doctor experience diverges from the shared UI.
+   ========================================================= */

@@ -11,6 +11,12 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="manifest" href="/manifest.json"/>
   <meta name="theme-color" content="#2563eb"/>
+  <link rel="stylesheet" href="/css/base.css"/>
+  <link rel="stylesheet" href="/css/components.css"/>
+  <link rel="stylesheet" href="/css/doctor.css"/>
+  <link rel="stylesheet" href="/css/patient.css"/>
+  <link rel="stylesheet" href="/css/reception.css"/>
+  <link rel="stylesheet" href="/css/responsive.css"/>
   <style>
     :root {
       --brand-1: #0891b2;   /* teal */
@@ -463,6 +469,53 @@
     </div>
   </div>
 
-  <script src="/app.js"></script>
+  <!-- common -->
+  <script src="/js/common/toast.js"></script>
+  <script src="/js/common/modal.js"></script>
+  <script src="/js/common/theme.js"></script>
+  <script src="/js/common/search.js"></script>
+
+  <!-- offline support -->
+  <script src="/js/offline/indexedDB.js"></script>
+  <script src="/js/offline/sync.js"></script>
+
+  <!-- blockchain -->
+  <script src="/js/blockchain/audit.js"></script>
+  <script src="/js/blockchain/history.js"></script>
+
+  <!-- doctor (dashboard.js also defines the shared showTab()) -->
+  <script src="/js/doctor/dashboard.js"></script>
+  <script src="/js/doctor/patients.js"></script>
+  <script src="/js/doctor/prescriptions.js"></script>
+  <script src="/js/doctor/appointments.js"></script>
+  <script src="/js/doctor/history.js"></script>
+
+  <!-- patient -->
+  <script src="/js/patient/appointments.js"></script>
+  <script src="/js/patient/dashboard.js"></script>
+  <script src="/js/patient/health-records.js"></script>
+  <script src="/js/patient/emergency.js"></script>
+
+  <!-- reception -->
+  <script src="/js/reception/patients.js"></script>
+  <script src="/js/reception/dashboard.js"></script>
+  <script src="/js/reception/appointments.js"></script>
+
+  <!-- auth (login.js declares currentUser/currentRole and must load
+       before the scripts above are actually invoked, which is fine
+       since those only run on click/events — but login.js's own
+       auto-login check at the bottom runs immediately, so it must
+       load AFTER every function it calls, i.e. last) -->
+  <script src="/js/auth/register.js"></script>
+  <script src="/js/auth/googleAuth.js"></script>
+  <script src="/js/auth/login.js"></script>
+
+  <!-- App init -->
+  <script>
+    document.getElementById('patientForm').addEventListener('submit', submitPatient);
+    document.getElementById('searchInput').addEventListener('input', searchPatients);
+    updateStatus2();
+    loadPatients();
+  </script>
 </body>
 </html>

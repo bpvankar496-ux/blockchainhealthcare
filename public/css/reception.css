@@ -1,0 +1,8 @@
+/* =========================================================
+   reception.css — role-specific overrides for the reception view.
+   The current UI is a single shared shell (index.html) used by
+   all three roles, styled entirely by base.css/components.css,
+   so there are no reception-only rules yet. Add role-scoped
+   overrides here (e.g. scoped under a body[data-role="reception"]
+   selector) as the reception experience diverges from the shared UI.
+   ========================================================= */

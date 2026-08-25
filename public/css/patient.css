@@ -1,0 +1,8 @@
+/* =========================================================
+   patient.css — role-specific overrides for the patient view.
+   The current UI is a single shared shell (index.html) used by
+   all three roles, styled entirely by base.css/components.css,
+   so there are no patient-only rules yet. Add role-scoped
+   overrides here (e.g. scoped under a body[data-role="patient"]
+   selector) as the patient experience diverges from the shared UI.
+   ========================================================= */
