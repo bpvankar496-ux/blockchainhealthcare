@@ -211,9 +211,13 @@ async function showApp() {
     document.getElementById('quickRegisterLabel').innerHTML = 'Register<br/>Patient';
     document.getElementById('quickPatientsLabel').innerHTML = 'Reception<br/>Patients';
     document.getElementById('btn-inquiries').classList.remove('hidden');
+    document.getElementById('needHelpQuick').classList.add('hidden');
+    document.getElementById('needHelpBanner').classList.add('hidden');
     showTab('register');
   } else {
     document.getElementById('btn-inquiries').classList.add('hidden');
+    document.getElementById('needHelpQuick').classList.remove('hidden');
+    document.getElementById('needHelpBanner').classList.remove('hidden');
     document.getElementById('btn-dashboard').classList.remove('hidden');
     document.getElementById('quickDashboardBtn').classList.remove('hidden');
     document.getElementById('btn-register').textContent = 'Register';
