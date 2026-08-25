@@ -44,7 +44,8 @@ function renderPatients(patients, isOffline) {
   const statusColors = {
     'Pending': 'bg-yellow-100 text-yellow-700',
     'Confirmed': 'bg-blue-100 text-blue-700',
-    'Done': 'bg-green-100 text-green-700'
+    'Done': 'bg-green-100 text-green-700',
+    'Cancelled': 'bg-red-100 text-red-700'
   };
   list.innerHTML = patients.map(p => `
     <div class="bg-white rounded-xl p-4 shadow border-l-4 ${isOffline ? 'border-yellow-400' : 'border-sky-400'}">
@@ -57,8 +58,16 @@ function renderPatients(patients, isOffline) {
       <p class="text-gray-500 text-sm">Age: ${p.age} | ${p.phone}</p>
       <p class="text-gray-600 mt-1">${p.problem}</p>
       <p class="text-gray-600"> ${p.doctor}</p>
-      <p class="text-gray-400 text-xs mt-2">${p.date} at ${p.time}</p>
+      <p class="text-gray-400 text-xs mt-2">${p.date} at ${p.time}
+        ${p.consultationType && p.consultationType !== 'In-clinic' ? `<span class="ml-1 text-xs bg-cyan-50 text-cyan-700 px-2 py-0.5 rounded-full">${p.consultationType === 'Video' ? '🎥' : p.consultationType === 'Audio' ? '📞' : '💬'} ${p.consultationType}</span>` : ''}
+        ${p.forName && p.forName !== 'Self' ? `<span class="ml-1 text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">👤 For: ${p.forName}</span>` : ''}
+      </p>
       ${p.prescription ? `<p class="text-purple-600 text-xs mt-1">${p.prescription}</p>` : ''}
+      ${p.status === 'Confirmed' && (p.consultationType === 'Video' || p.consultationType === 'Audio') && p.roomId ? `
+      <button onclick="joinVideoCall('${p.roomId}', '${p.consultationType}')"
+        class="w-full mt-2 text-xs bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-lg font-semibold">
+        ${p.consultationType === 'Video' ? '🎥' : '📞'} Join ${p.consultationType} Call
+      </button>` : ''}
       ${!isOffline && currentUser.role === 'doctor' ? `
       <div class="flex gap-2 mt-3 flex-wrap">
         <button onclick="updateStatus('${p._id}', 'Confirmed')"
@@ -84,6 +93,15 @@ function renderPatients(patients, isOffline) {
       </div>` : ''}
       ${!isOffline && (currentUser.role === 'patient' || currentUser.role === 'reception') ? `
       <div class="flex gap-2 mt-3 flex-wrap">
+        ${currentUser.role === 'patient' && (p.status === 'Pending' || p.status === 'Confirmed') ? `
+        <button onclick="openReschedule('${p._id}', '${p.date}', '${p.time}')"
+          class="flex-1 text-xs bg-amber-500 hover:bg-amber-600 text-white py-1 rounded-lg">
+          🔁 Reschedule
+        </button>
+        <button onclick="cancelAppointment('${p._id}')"
+          class="flex-1 text-xs bg-red-500 hover:bg-red-600 text-white py-1 rounded-lg">
+          ✕ Cancel
+        </button>` : ''}
         <button onclick="viewBlockchainHistory('${p._id}', '${p.name}')"
           class="flex-1 text-xs bg-indigo-500 hover:bg-indigo-600 text-white py-1 rounded-lg">
           ⛓️ View Blockchain History

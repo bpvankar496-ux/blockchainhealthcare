@@ -8,6 +8,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.0.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="manifest" href="/manifest.json"/>
   <meta name="theme-color" content="#2563eb"/>
@@ -312,6 +314,26 @@
         </div>
       </div>
 
+      <!-- Patient-only Quick Actions -->
+      <div id="patientQuickGrid" class="quick-grid hidden" style="margin-top:10px;">
+        <div class="quick-item" onclick="openEmergencyProfile()">
+          <div class="quick-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;">🚑</div>
+          <span class="quick-label">Emergency<br/>Profile</span>
+        </div>
+        <div class="quick-item" onclick="openHealthVault()">
+          <div class="quick-icon" style="background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;">📄</div>
+          <span class="quick-label">Health<br/>Vault</span>
+        </div>
+        <div class="quick-item" onclick="openFamilyProfiles()">
+          <div class="quick-icon" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;">👨‍👩‍👧</div>
+          <span class="quick-label">Family<br/>Profiles</span>
+        </div>
+        <div class="quick-item" onclick="openReminders()">
+          <div class="quick-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;">🔔</div>
+          <span class="quick-label">Reminders</span>
+        </div>
+      </div>
+
       <!-- Promo Banner: Doctor illustration -->
       <div class="promo-banner promo-doctor-1 mt-6">
         <svg width="70" height="70" viewBox="0 0 100 100">
@@ -418,6 +440,23 @@
               <input id="time" type="time" required
                 class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none"/>
             </div>
+            <div id="consultationTypeWrap" class="hidden">
+              <label class="text-sm font-medium text-slate-600">Consultation Type</label>
+              <select id="consultationType"
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none">
+                <option value="In-clinic">🏥 In-clinic</option>
+                <option value="Video">🎥 Video Call</option>
+                <option value="Audio">📞 Audio Call</option>
+                <option value="Chat">💬 Chat</option>
+              </select>
+            </div>
+            <div id="forFamilyWrap" class="hidden">
+              <label class="text-sm font-medium text-slate-600">Appointment For</label>
+              <select id="forName"
+                class="input-field w-full mt-1 px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none">
+                <option value="Self">Myself</option>
+              </select>
+            </div>
             <div class="md:col-span-2">
               <button type="submit"
                 class="btn-primary w-full font-bold py-3 rounded-xl">
@@ -495,6 +534,9 @@
   <script src="/js/patient/dashboard.js"></script>
   <script src="/js/patient/health-records.js"></script>
   <script src="/js/patient/emergency.js"></script>
+  <script src="/js/patient/family.js"></script>
+  <script src="/js/patient/reminders.js"></script>
+  <script src="/js/patient/video-call.js"></script>
 
   <!-- reception -->
   <script src="/js/reception/patients.js"></script>

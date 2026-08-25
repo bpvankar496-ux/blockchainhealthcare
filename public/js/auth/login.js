@@ -104,6 +104,10 @@ async function showApp() {
     document.getElementById('btn-register').textContent = 'Book Appointment';
     document.getElementById('quickRegisterLabel').innerHTML = 'Book<br/>Appointment';
     document.getElementById('quickPatientsLabel').innerHTML = 'My<br/>Appointments';
+    document.getElementById('patientQuickGrid').classList.remove('hidden');
+    document.getElementById('consultationTypeWrap').classList.remove('hidden');
+    document.getElementById('forFamilyWrap').classList.remove('hidden');
+    loadFamilyDropdown();
     showTab('register');
   } else if (currentUser.role === 'reception') {
     document.getElementById('btn-dashboard').classList.add('hidden');
